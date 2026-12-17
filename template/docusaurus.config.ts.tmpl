@@ -5,7 +5,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 const config: Config = {
   title: '${SITE_TITLE}',
   tagline: '${SITE_TAGLINE}',
-  favicon: 'img/favicon.svg',
+  favicon: '${SITE_FAVICON}',
 
   url: '${SITE_URL}',
   baseUrl: '${SITE_BASE_URL}',
@@ -44,7 +44,7 @@ const config: Config = {
     colorMode: { defaultMode: 'light' },
     ${SITE_ANNOUNCEMENT_BLOCK}
     navbar: {
-      title: '${SITE_TITLE}',
+      ${SITE_BRAND_BLOCK}
       items: [
         { type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs' },
         { href: '${SITE_GITHUB_URL}', label: 'GitHub', position: 'right' },

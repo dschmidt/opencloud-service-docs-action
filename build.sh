@@ -41,6 +41,19 @@ cfg_get() {
   fi
 }
 
+# site_image <key>: absolute path of an optional image below .site
+site_image() {
+  local v
+  v="$(cfg_get ".site.$1" '')"
+  case "$v" in
+    '') return 0 ;;
+    /*) ;;
+    *)  v="$REPO_ROOT/$v" ;;
+  esac
+  [ -f "$v" ] || { echo "error: site.$1 not found at $v" >&2; return 1; }
+  printf '%s' "$v"
+}
+
 GO_MOD_DIR="$(cfg_get '.service.go_mod_dir' '.')"
 SERVICE_MODULE_IN="$(cfg_get '.service.module' '')"
 SERVICE_NAME_IN="$(cfg_get '.service.name' '')"
@@ -52,6 +65,9 @@ SITE_TITLE="$(cfg_get '.site.title' '')"
 [ -n "$SITE_TITLE" ] || { echo "error: site.title is required in $CONFIG_PATH" >&2; exit 1; }
 SITE_TAGLINE="$(cfg_get '.site.tagline' '')"
 SITE_ANNOUNCEMENT="$(cfg_get '.site.announcement' '')"
+SITE_LOGO="$(site_image logo)"
+SITE_WORDMARK="$(site_image wordmark)"
+SITE_WORDMARK_DARK="$(site_image wordmark_dark)"
 DOCS_OVERLAY_IN="$(cfg_get '.site.docs_dir' 'docs')"
 case "$DOCS_OVERLAY_IN" in
   /*) DOCS_OVERLAY_DIR="$DOCS_OVERLAY_IN" ;;
@@ -224,9 +240,28 @@ else
   SITE_ANNOUNCEMENT_BLOCK=''
 fi
 
+mkdir -p "$SITE_DIR/static/img"
+SITE_FAVICON='img/favicon.svg'
+SITE_BRAND_BLOCK="title: '$SITE_TITLE',"
+if [ -n "$SITE_LOGO" ]; then
+  SITE_FAVICON="img/logo.${SITE_LOGO##*.}"
+  cp "$SITE_LOGO" "$SITE_DIR/static/$SITE_FAVICON"
+  SITE_BRAND_BLOCK="title: '$SITE_TITLE', logo: { alt: '', src: '$SITE_FAVICON' },"
+fi
+if [ -n "$SITE_WORDMARK" ]; then
+  WORDMARK_SRC="img/wordmark.${SITE_WORDMARK##*.}"
+  WORDMARK_DARK_SRC="$WORDMARK_SRC"
+  cp "$SITE_WORDMARK" "$SITE_DIR/static/$WORDMARK_SRC"
+  if [ -n "$SITE_WORDMARK_DARK" ]; then
+    WORDMARK_DARK_SRC="img/wordmark-dark.${SITE_WORDMARK_DARK##*.}"
+    cp "$SITE_WORDMARK_DARK" "$SITE_DIR/static/$WORDMARK_DARK_SRC"
+  fi
+  SITE_BRAND_BLOCK="logo: { alt: '$SITE_TITLE', src: '$WORDMARK_SRC', srcDark: '$WORDMARK_DARK_SRC' },"
+fi
+
 # Render docusaurus.config.ts from template.
-export SITE_TITLE SITE_TAGLINE SITE_ORG SITE_REPO SITE_URL SITE_BASE_URL SITE_GITHUB_URL SITE_ANNOUNCEMENT_BLOCK
-envsubst '${SITE_TITLE} ${SITE_TAGLINE} ${SITE_ORG} ${SITE_REPO} ${SITE_URL} ${SITE_BASE_URL} ${SITE_GITHUB_URL} ${SITE_ANNOUNCEMENT_BLOCK}' \
+export SITE_TITLE SITE_TAGLINE SITE_ORG SITE_REPO SITE_URL SITE_BASE_URL SITE_GITHUB_URL SITE_ANNOUNCEMENT_BLOCK SITE_BRAND_BLOCK SITE_FAVICON
+envsubst '${SITE_TITLE} ${SITE_TAGLINE} ${SITE_ORG} ${SITE_REPO} ${SITE_URL} ${SITE_BASE_URL} ${SITE_GITHUB_URL} ${SITE_ANNOUNCEMENT_BLOCK} ${SITE_BRAND_BLOCK} ${SITE_FAVICON}' \
   < "$SITE_DIR/docusaurus.config.ts.tmpl" \
   > "$SITE_DIR/docusaurus.config.ts"
 rm "$SITE_DIR/docusaurus.config.ts.tmpl"
