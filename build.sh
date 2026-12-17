@@ -245,7 +245,7 @@ cp "$THEME_DIR/src/css/custom.css" "$SITE_DIR/src/css/theme.css"
 sed -i.bak '/^@font-face {/,/^}/d' "$SITE_DIR/src/css/theme.css"
 # Strip .hero block (banner image).
 sed -i.bak '/^\.hero {/,/^}/d' "$SITE_DIR/src/css/theme.css"
-# Drop 'font-family: "OpenCloud"' so we fall back to the Infima default stack.
+# Drop 'font-family: "OpenCloud"' so the font from overlay.css applies.
 sed -i.bak '/--ifm-font-family-base:.*OpenCloud/d' "$SITE_DIR/src/css/theme.css"
 rm -f "$SITE_DIR/src/css/theme.css.bak"
 
@@ -262,11 +262,14 @@ fi
 cat > "$SITE_DIR/static/ATTRIBUTION.md" <<EOF
 # Attribution
 
-This documentation site includes theme assets (CSS, fonts) derived from
+This documentation site includes theme CSS derived from
 [opencloud-eu/docs](https://github.com/opencloud-eu/docs) at commit
 [\`${THEME_REF}\`](https://github.com/opencloud-eu/docs/tree/${THEME_REF}),
 licensed under **AGPL-3.0-only**. The aggregate site is therefore AGPL-3.0-only.
 See [LICENSE](./LICENSE) for the full text.
+
+The [Lexend](https://github.com/googlefonts/lexend) font is licensed under the
+[SIL Open Font License 1.1](./fonts/OFL.txt).
 
 Env var tables and example YAML are produced by
 [opencloud-eu/markdown-docs-generator](https://github.com/opencloud-eu/markdown-docs-generator)
