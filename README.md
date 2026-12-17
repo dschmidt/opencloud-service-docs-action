@@ -309,6 +309,8 @@ locally requires the same tools on `PATH`:
   by the build — only palette/layout tokens. If you need custom branding,
   add overrides to `template/src/css/overlay.css` (layered after the theme's
   CSS) and ship your own assets under `static/img/`.
+- The bundled Lexend font is licensed under the **SIL Open Font License 1.1**,
+  see `template/static/fonts/OFL.txt`.
 
 ## Pin management
 
