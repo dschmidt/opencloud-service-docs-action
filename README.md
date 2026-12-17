@@ -115,7 +115,7 @@ service:
   name: auto                             # default: last segment of module (overrides recommended)
   config_package: pkg/config             # default
   defaults_package: pkg/config/defaults  # default
-  readme: README.md                      # default
+  readme: README.md                      # default; its first heading has to be an H1
 
 site:
   title: <required>                      # actual text content — no sensible default
