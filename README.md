@@ -121,6 +121,9 @@ site:
   title: <required>                      # actual text content — no sensible default
   tagline: ''                            # optional subtitle
   announcement: ''                       # optional site-wide banner (HTML allowed), see below
+  logo: ''                               # optional image, shown next to the title and used as favicon
+  wordmark: ''                           # optional wide logo, replaces logo and title in the navbar
+  wordmark_dark: ''                      # optional variant of the wide logo for dark mode
   docs_dir: docs                         # default; overlay dir for extra/overriding pages, see below
   organization: auto                     # default: $GITHUB_REPOSITORY_OWNER / git remote parse
   repository: auto                       # default: $GITHUB_REPOSITORY name / git remote parse
