@@ -84,6 +84,7 @@ if [ -n "$SERVICE_NAME_IN" ]; then
 else
   SERVICE_NAME="${SERVICE_MODULE##*/}"
 fi
+GENERATED_FILES=("${SERVICE_NAME}_configvars.md" "${SERVICE_NAME}_deprecation.md" "${SERVICE_NAME}_readme.md" "${SERVICE_NAME}.yaml")
 
 # ----- autodetect org/repo/urls ---------------------------------------------
 if [ -n "${GITHUB_REPOSITORY:-}" ]; then
@@ -183,11 +184,17 @@ export OC_BASE_DATA_PATH=/var/lib/opencloud
 export OC_CONFIG_DIR=/etc/opencloud
 (
   cd "$GEN_DIR"
+  for f in "${GENERATED_FILES[@]}"; do rm -f "output/docs/$f"; done
   echo "==> go run ./cmd/dochelpers templates"
   go run ./cmd/dochelpers templates
   echo "==> go run ./cmd/dochelpers service-index"
   go run ./cmd/dochelpers service-index
 )
+
+# The generator only prints errors and exits with 0.
+for f in "${GENERATED_FILES[@]}"; do
+  [ -f "$GEN_DIR/output/docs/$f" ] || { echo "error: the generator did not write $f, see its output above" >&2; exit 1; }
+done
 
 # ----- step 8: clone theme --------------------------------------------------
 if [ -d "$THEME_DIR/.git" ] && [ "$(git -C "$THEME_DIR" rev-parse HEAD 2>/dev/null)" = "$THEME_REF" ]; then
@@ -251,8 +258,9 @@ rm -f "$SITE_DIR/src/css/theme.css.bak"
 
 # Copy generator outputs into site's static/env-vars.
 mkdir -p "$SITE_DIR/static/env-vars"
-cp "$GEN_DIR/output/docs/${SERVICE_NAME}"*.md "$SITE_DIR/static/env-vars/" 2>/dev/null || true
-cp "$GEN_DIR/output/docs/${SERVICE_NAME}.yaml" "$SITE_DIR/static/env-vars/" 2>/dev/null || true
+for f in "${GENERATED_FILES[@]}"; do
+  cp "$GEN_DIR/output/docs/$f" "$SITE_DIR/static/env-vars/"
+done
 
 # AGPL attribution file in site (theme source is AGPL-3.0).
 if [ -f "$THEME_DIR/LICENSE" ]; then
