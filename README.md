@@ -125,6 +125,7 @@ site:
   wordmark: ''                           # optional wide logo, replaces logo and title in the navbar
   wordmark_dark: ''                      # optional variant of the wide logo for dark mode
   docs_dir: docs                         # default; overlay dir for extra/overriding pages, see below
+  sections: []                           # optional; directories of the docs with their own navbar entry, see below
   organization: auto                     # default: $GITHUB_REPOSITORY_OWNER / git remote parse
   repository: auto                       # default: $GITHUB_REPOSITORY name / git remote parse
   url: auto                              # default: https://<org>.github.io
@@ -195,6 +196,27 @@ overlay dir — otherwise a second run would re-publish the previously built
 HTML as pages. Also don't put the overlay at `.cache/docs/`: that path is
 swept after every build (an upstream generator template writes a stray
 artifact there).
+
+### Sections in the navbar (`site.sections`)
+
+By default all pages share one sidebar, behind "Docs" in the navbar. With
+sections, each directory of the docs gets its own entry in the navbar and its
+own sidebar, like User, Admin and Dev on docs.opencloud.eu:
+
+```yaml
+site:
+  sections:
+    - label: User
+      dir: user
+    - label: Admin
+      dir: configuration
+    - label: Developer
+      dir: developers
+```
+
+`dir` is relative to the docs. The generated configuration pages are in
+`configuration`. A page outside every section, like `intro.md`, shows without a
+sidebar.
 
 ### `shared.Commons` handling
 
